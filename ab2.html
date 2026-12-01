@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flop claim A/B starter test</title>
+<style>body{font-family:monospace;background:#111;color:#eee;padding:24px;font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-all}
+h3{white-space:normal}#check{margin:16px 0}</style></head>
+<body><h3>Flop claim A/B: A = no token (cors, readable), B = with chatStarterToken (no-cors)</h3>
+<div id="log">starting...</div>
+<div id="check"></div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+<script>
+const PAYLOADS = [{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796159140763","signature":"0x0c12fc9361d4d5173f0b33feef185764ace3e09970fa73d948b0de05942fd029a917ee113b38da5998d71c8e6bb59908ab24b2eb4f30dec2272434a9e1a8fa8a"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796159160763","signature":"0x24bda404b4d7ceda549b06b5e591e328c37c935227e549c1a06b50cadcf7dd4b8b6f4693da4702c3897ad128fcd63574380d1dc7f53c529715f424804cb5b783"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796159180763","signature":"0x72efbd4a974382758f9e1cf3a2b928309e83ab6f3b5a92bf8ac7ec32965e4f681c328b93b0383e70d64905ff2344da41f911434da91018cd4e6d114d3eb4e983"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796159200763","signature":"0xc64ed27fe97c905a7603370f93eab787fd3e6cbb7df22b49ab68440a5529e16c279b4bc46a097b0d97ce7c6926ac70044cc4ea7a0b4667ec62e6a874c1698a8a"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796159220763","signature":"0x227a164000b04b1b9d52902becc42b5159eb700f5549e1fb157f1af06836a6176d861ad8692afb63e3e9c6141111c25c0ec15c1f9586e669d00585e6edf27c8e"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796159240763","signature":"0x84549f5fd707db5bc9f718d38cd3425f117beb27e165f636173dd62ce64ee65270dd5ec807193813f24e9f41328254d9a19cb1484cfe1554932916e8ef375382"}];
+const GENESIS = '0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800';
+const SITEKEY = '0x4AAAAAAGa3ZHHfKvVDoq-H';
+const log = document.getElementById('log');
+function add(t){ const d=document.createElement('div'); d.textContent=t; log.appendChild(d); }
+function pickPair(){
+  const now = Date.now();
+  let best = 0, bestDiff = Infinity;
+  PAYLOADS.forEach((p,i)=>{ const d = Math.abs(Number(p.nonce)-now); if(d<bestDiff){bestDiff=d;best=i;} });
+  if (best >= PAYLOADS.length-1) best = PAYLOADS.length-2;
+  return [PAYLOADS[best], PAYLOADS[best+1]];
+}
+async function bindingFor(address, nonce){
+  const s = 'flop-chat-starter/v1|' + GENESIS + '|' + address + '|' + nonce;
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function run(){
+  log.textContent='';
+  const [a, b] = pickPair();
+  add('A payload nonce ' + a.nonce + ' ; B payload nonce ' + b.nonce + ' ; now ' + Date.now());
+  // ---- Shot A: control, cors readable ----
+  add('=== A (no token) @ ' + new Date().toISOString());
+  try {
+    const r = await fetch('https://faucet.flop.network/v1/testnet/agent-claims', {
+      method:'POST', mode:'cors', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(a)
+    });
+    add('A HTTP ' + r.status + ' body: ' + (await r.text()).slice(0,500));
+  } catch(e){ add('A FETCH_ERROR (CORS/preflight or network): ' + e); }
+  // ---- Shot B: with chatStarterToken ----
+  add('=== B (token) preparing @ ' + new Date().toISOString());
+  const binding = await bindingFor(b.address, b.nonce);
+  add('B binding ' + binding);
+  let done = false;
+  const finish = () => { if(!done){ done = true; add('ALL_DONE'); } };
+  try {
+    turnstile.render('#check', {
+      sitekey: SITEKEY, action: 'chat_starter', cData: binding,
+      callback: async (token) => {
+        add('B token received, length ' + token.length + ' @ ' + new Date().toISOString());
+        const body = Object.assign({}, b, { chatStarterToken: token });
+        try {
+          await fetch('https://faucet.flop.network/v1/testnet/agent-claims', {
+            method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify(body)
+          });
+          add('B sent (response opaque) @ ' + new Date().toISOString());
+        } catch(e){ add('B SEND_ERROR ' + e); }
+        finish();
+      },
+      'error-callback': (code) => { add('B TURNSTILE_ERROR ' + code); finish(); },
+      'expired-callback': () => { add('B TURNSTILE_EXPIRED'); }
+    });
+    add('B turnstile rendered, waiting for token (click the checkbox if it appears)...');
+    setTimeout(()=>{ if(!done){ add('B TIMEOUT 150s without token'); finish(); } }, 150000);
+  } catch(e){ add('B RENDER_ERROR ' + e); finish(); }
+}
+run();
+</script></body></html>
