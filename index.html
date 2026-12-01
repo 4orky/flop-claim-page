@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flop main claim retry</title>
+<style>body{font-family:monospace;background:#111;color:#eee;padding:24px;font-size:16px;line-height:1.7}
+#n{font-size:34px;color:#7ee787}</style></head>
+<body><h3>Flop main-wallet claim — auto retry</h3>
+<div>Attempts: <span id="n">0</span></div>
+<div id="log"></div>
+<script>
+const BODY = {"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796157114659","signature":"0xd2053eb43ce3e3a1b020d49a6c66fc8b96c2be98d34995ca887632161d2676447516908ec376c97b60dfc019a8c1495ad2223e73394f783e25920f979b82b984"};
+const MAX = 45, GAP = 20000;
+let count = 0;
+const nEl = document.getElementById('n'), log = document.getElementById('log');
+async function attempt() {
+  count++;
+  nEl.textContent = count;
+  const line = document.createElement('div');
+  line.textContent = '#' + count + ' ' + new Date().toISOString() + ' sending...';
+  log.prepend(line);
+  try {
+    await fetch('https://faucet.flop.network/v1/testnet/agent-claims', {
+      method: 'POST', mode: 'no-cors',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(BODY)
+    });
+    line.textContent = '#' + count + ' ' + new Date().toISOString() + ' sent (response opaque)';
+  } catch (e) {
+    line.textContent = '#' + count + ' ' + new Date().toISOString() + ' ERROR ' + e;
+  }
+  if (count < MAX) setTimeout(attempt, GAP);
+  else { const d = document.createElement('div'); d.textContent = 'DONE ' + MAX + ' attempts'; log.prepend(d); }
+}
+attempt();
+</script></body></html>
