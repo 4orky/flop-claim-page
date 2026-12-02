@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flop main claim env2</title>
+<style>body{font-family:monospace;background:#111;color:#eee;padding:24px;font-size:15px;line-height:1.7}
+#n{font-size:34px;color:#7ee787}</style></head>
+<body><h3>Flop main-wallet claim — Env2 fresh-nonce batch</h3>
+<div>Attempts: <span id="n">0</span> / 16</div>
+<div id="log"></div>
+<script>
+const BODIES = [{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175561494","signature":"0xe670e0db6d630ccac312884344caedf0545345248abe91088f0a74da971849064ede36f17830c063d3a04e427615c6bd07bcb481ac3677464eed9baf2a29fe84"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175586494","signature":"0x26d7c598141b013bb6dbcf3fe5732ead7c5486ca6edd6603c525fb51e843777c108db2747062c6fcc1de5bb162dd6970aa813a6562daa158434c52543a085e81"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175611494","signature":"0xde5477b2763d75b58436220410aaae329758ccef446fdf5ca9a14f87b2f55916821cff5dc71fe47ccc1fc54d77ac07209e532b49ea52b23efeb161121fd6ad8c"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175636494","signature":"0x80f32668ebe50d780b70fc45758881d9c0b74c1fdbf831ae77815c6f81d4eb6960693051957c5c3dd74432f70bccbd7ce0660ec4927259e1c46af03799245888"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175661494","signature":"0xeceade647d10dbfbe5b3c880c91584ac53c52377d3b80fe3dc660daed1d9e85d8a760af11d2dd9ee366a7407ddd87c19db6fb1155cd05dbcaa23ff52eb22158c"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175686494","signature":"0xdc50297483f73d3d11689c5c621901467f52036e470b91c9403c3f3e1991262b7ae42702f4398e8adf40faf44529fc10ec559b7380402635428c1ed9a7f4a188"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175711494","signature":"0xf6564fbbdc6a5a9fb12eee04f49f80ad552a9a60d4c5975834fbaecf4065c414d38fb93f3226a80ec639860bd4824bcdd201ebb73047658f4ff6f4ea1eef8382"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175736494","signature":"0x760bcfefe152f530f4ec344c38e393a93c5bddac6687f934cc2ae7f9c8bec878b3ad3ca78b5c859fb087cee9fd63e850d6dccac3c8125c3803e579745aa0af8f"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175761494","signature":"0x3e452898e800840c9c79cde5eac4d4b33c98330c55789ad67734a6db22f1d9304b75fdda59b4e0dc7c1c80ff4225a9149d14ed6d62dd273146da12ef89905c8f"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175786494","signature":"0x065d8522555445c55e32df01829b55b49dfec3117a7f3c600518a56a9c3ece1374e1b3168f0e0c0ae85c40b4cdbe61f6249b44b1cbb9524cc994e6a11ea79980"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175811494","signature":"0x0459b18f4252aee3bce631e0db60a98e6406f05efea9070ef7be796a5aa77969fe00baa4657095bee91f40e1e8aa05fdb76ca0f45d40347bd2789529191e5c88"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175836494","signature":"0x205cad09d91e631ec15b90c95a75296bdb77e935f5cd6561dcd8db25f60a823838e267a64bfbd570e480a8f356e42a6723f75339dcc6eb2cb4bb7d8bc0aa8980"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175861494","signature":"0x7e5d1eed9e153b1a4f730f9fa54f3fe3e2c93a97d19625dd92507f0d7432e8420151eb35e6567bc6d226d121ecc277e7d2261ecc8505ac2f33a0e174a7e5f38f"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175886494","signature":"0x3cc42e8e98db6548ce03ab8ec443e54be994a21614a4604d4d09ab8afe41524e6a1a887b07203de6a896496d5bb146eacb3988dd7184bb2862639de15b35158d"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175911494","signature":"0x4637850019584f9eb401217a621f9052cf5b6d4988bffee23a4c06b8231d9c28f53303b60cdd5651fd10000e7b5fb786dd33dcc1282f796a8ad8bf27e53fdc8d"},{"address":"5GMyT4TwYoXS6AGxwFiiHZ1LchNfQf5rtUaw2ZE3khCqeihk","nonce":"1796175936494","signature":"0xfac079c27a70be92c6d1e0ff7890e0d88d75ce16fd8a9a8dcfd63ada8e2eed25ecaa511c98be9c9b4a5c11a5488c97951ead5218cd9d6f15f01b8f8467ed268c"}];
+let count = 0;
+const nEl = document.getElementById('n'), log = document.getElementById('log');
+function line(t){ const d=document.createElement('div'); d.textContent=t; log.prepend(d); }
+async function attempt(b){
+  count++; nEl.textContent = count;
+  try {
+    await fetch('https://faucet.flop.network/v1/testnet/agent-claims', {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(b)
+    });
+    line('#'+count+' '+new Date().toISOString()+' sent nonce '+b.nonce+' (opaque)');
+  } catch(e){ line('#'+count+' '+new Date().toISOString()+' ERROR '+e); }
+  if (count === BODIES.length) line('DONE '+BODIES.length+' attempts');
+}
+const now = Date.now();
+BODIES.forEach(b => {
+  const at = Number(b.nonce);
+  const delay = Math.max(0, at - now);
+  setTimeout(() => attempt(b), delay);
+});
+line('scheduled '+BODIES.length+' sends, first at '+new Date(Number(BODIES[0].nonce)).toISOString());
+</script></body></html>
