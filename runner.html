@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flop claim runner</title>
+<style>body{font-family:monospace;background:#111;color:#eee;padding:24px;font-size:15px;line-height:1.7}
+#n{font-size:34px;color:#7ee787}</style></head>
+<body><h3>Flop main-wallet claim runner</h3>
+<div>Attempts: <span id="n">0</span> / <span id="t">?</span></div>
+<div id="log"></div>
+<script>
+const log = document.getElementById('log');
+function line(t){ const d=document.createElement('div'); d.textContent=t; log.prepend(d); }
+let count = 0;
+const nEl = document.getElementById('n');
+async function attempt(b){
+  count++; nEl.textContent = count;
+  try {
+    await fetch('https://faucet.flop.network/v1/testnet/agent-claims', {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(b)
+    });
+    line('#'+count+' '+new Date().toISOString()+' sent nonce '+b.nonce+' (opaque)');
+  } catch(e){ line('#'+count+' '+new Date().toISOString()+' ERROR '+e); }
+  if (count === window.BODIES.length) line('DONE '+window.BODIES.length+' attempts');
+}
+function start(){
+  const BODIES = window.BODIES || [];
+  document.getElementById('t').textContent = BODIES.length;
+  const now = Date.now();
+  BODIES.forEach(b => setTimeout(() => attempt(b), Math.max(0, Number(b.nonce) - now)));
+  line('scheduled '+BODIES.length+' sends, first at '+new Date(Number(BODIES[0].nonce)).toISOString());
+}
+const src = new URLSearchParams(location.search).get('js');
+if (!src) { line('NO_PAYLOAD_SRC'); }
+else {
+  const s = document.createElement('script');
+  s.src = src;
+  s.onload = start;
+  s.onerror = () => line('PAYLOAD_LOAD_ERROR');
+  document.head.appendChild(s);
+}
+</script></body></html>
